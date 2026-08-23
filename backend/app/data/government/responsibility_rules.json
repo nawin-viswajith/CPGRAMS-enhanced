@@ -1,0 +1,495 @@
+{
+  "_notes": "Prototype responsibility registry. These are illustrative rules for a hackathon PoC, not a legal determination of statutory responsibility. required_evidence entries describe what the AI Resolution Verifier checks for.",
+  "rules": [
+    {
+      "id": "RULE-ROAD-TELECOM-EXCAVATION",
+      "grievance_category": "ROAD_DAMAGE_TELECOM_EXCAVATION",
+      "sub_category": "Road cut/excavation for cable laying left unrestored",
+      "keywords": [
+        "road dug up",
+        "dug up",
+        "excavation",
+        "telecom cable",
+        "cable laying",
+        "trench",
+        "fiber",
+        "ofc",
+        "optical fiber",
+        "road cut",
+        "cable work",
+        "restore the road",
+        "not restored"
+      ],
+      "primary_organization_id": "ORG-RAJNAGAR-MC",
+      "secondary_organization_id": "ORG-TELECOM-INFRA",
+      "jurisdiction_type": "CITY",
+      "jurisdiction_value": "Rajanagar",
+      "responsibility_type": "PRIMARY",
+      "transfer_allowed": true,
+      "transfer_conditions": "Municipal Corporation remains the primary owner of the public road surface. Transfer to the telecom licensee requires: (1) a documented excavation permit/work order naming the licensee, and (2) evidence that the damage is attributable to that specific excavation rather than general road-maintenance neglect. Absent both, the transfer is blocked and the Corporation retains primary responsibility while the licensee is tracked as a supporting dependency.",
+      "required_evidence": [
+        "Location-specific photo/video of the restored road surface",
+        "Date-stamped proof the restoration work was actually carried out",
+        "Reference to the original excavation permit or work order"
+      ],
+      "default_sla_hours": 48,
+      "source": "PROTOTYPE_REGISTRY",
+      "confidence": 0.9,
+      "primary_team_id": "TEAM-RMC-ROADS-A"
+    },
+    {
+      "id": "RULE-ROAD-GENERAL",
+      "grievance_category": "ROAD_DAMAGE_GENERAL",
+      "sub_category": "Potholes / general road surface damage",
+      "keywords": [
+        "pothole",
+        "road damaged",
+        "broken road",
+        "road surface",
+        "bad road condition"
+      ],
+      "primary_organization_id": "ORG-RAJNAGAR-MC",
+      "secondary_organization_id": null,
+      "jurisdiction_type": "CITY",
+      "jurisdiction_value": "Rajanagar",
+      "responsibility_type": "PRIMARY",
+      "transfer_allowed": true,
+      "transfer_conditions": "Transfer to TN PWD allowed only if the location is confirmed on a state highway outside municipal limits.",
+      "required_evidence": [
+        "Location-specific photo of the repaired surface"
+      ],
+      "default_sla_hours": 72,
+      "source": "PROTOTYPE_REGISTRY",
+      "confidence": 0.85,
+      "primary_team_id": "TEAM-RMC-ROADS-B"
+    },
+    {
+      "id": "RULE-STATE-HIGHWAY",
+      "grievance_category": "STATE_HIGHWAY_DAMAGE",
+      "sub_category": "Damage on a state highway",
+      "keywords": [
+        "state highway",
+        "highway pothole",
+        "highway damaged"
+      ],
+      "primary_organization_id": "ORG-TN-PWD",
+      "secondary_organization_id": null,
+      "jurisdiction_type": "STATE",
+      "jurisdiction_value": "Tamil Nadu",
+      "responsibility_type": "PRIMARY",
+      "transfer_allowed": true,
+      "transfer_conditions": "Transfer to Municipal Corporation allowed only if the location falls inside municipal limits.",
+      "required_evidence": [
+        "Location-specific photo of the repaired surface"
+      ],
+      "default_sla_hours": 120,
+      "source": "PROTOTYPE_REGISTRY",
+      "confidence": 0.8,
+      "primary_team_id": "TEAM-PWD-HIGHWAYS"
+    },
+    {
+      "id": "RULE-STREETLIGHT",
+      "grievance_category": "STREETLIGHT_NOT_WORKING",
+      "sub_category": "Streetlight / lamp post outage",
+      "keywords": [
+        "streetlight",
+        "street light",
+        "lamp post",
+        "light not working",
+        "light pole"
+      ],
+      "primary_organization_id": "ORG-RAJNAGAR-ELEC",
+      "secondary_organization_id": "ORG-RAJNAGAR-MC",
+      "jurisdiction_type": "CITY",
+      "jurisdiction_value": "Rajanagar",
+      "responsibility_type": "PRIMARY",
+      "transfer_allowed": true,
+      "transfer_conditions": "Transfer to Municipal Corporation only if the fixture is confirmed municipal (park/subway) rather than grid-connected street lighting.",
+      "required_evidence": [
+        "Photo of the repaired/functioning light at the reported location"
+      ],
+      "default_sla_hours": 72,
+      "source": "PROTOTYPE_REGISTRY",
+      "confidence": 0.85,
+      "primary_team_id": "TEAM-REDB-FIELD"
+    },
+    {
+      "id": "RULE-WATER-SUPPLY",
+      "grievance_category": "WATER_SUPPLY_DISRUPTION",
+      "sub_category": "No water supply / pipeline leak / shortage",
+      "keywords": [
+        "no water",
+        "water supply",
+        "water shortage",
+        "pipeline leak",
+        "drinking water",
+        "water not coming"
+      ],
+      "primary_organization_id": "ORG-RAJNAGAR-MC",
+      "secondary_organization_id": null,
+      "jurisdiction_type": "CITY",
+      "jurisdiction_value": "Rajanagar",
+      "responsibility_type": "PRIMARY",
+      "transfer_allowed": false,
+      "transfer_conditions": "Water supply is a core municipal function; transfer out is not permitted without supervisor override.",
+      "required_evidence": [
+        "Evidence of restored supply (photo/meter reading/tanker deployment record)"
+      ],
+      "default_sla_hours": 48,
+      "source": "PROTOTYPE_REGISTRY",
+      "confidence": 0.9,
+      "primary_team_id": "TEAM-RMC-WATER"
+    },
+    {
+      "id": "RULE-SEWAGE-DRAINAGE",
+      "grievance_category": "SEWAGE_DRAINAGE",
+      "sub_category": "Sewage overflow / blocked drainage",
+      "keywords": [
+        "sewage",
+        "drain overflow",
+        "drainage blocked",
+        "sewer",
+        "manhole overflow"
+      ],
+      "primary_organization_id": "ORG-RAJNAGAR-MC",
+      "secondary_organization_id": null,
+      "jurisdiction_type": "CITY",
+      "jurisdiction_value": "Rajanagar",
+      "responsibility_type": "PRIMARY",
+      "transfer_allowed": true,
+      "transfer_conditions": "No transfer without documented alternate ownership of the specific drain segment.",
+      "required_evidence": [
+        "Photo of the cleared/repaired drainage at the location"
+      ],
+      "default_sla_hours": 72,
+      "source": "PROTOTYPE_REGISTRY",
+      "confidence": 0.85,
+      "primary_team_id": "TEAM-RMC-SANITATION"
+    },
+    {
+      "id": "RULE-GARBAGE",
+      "grievance_category": "GARBAGE_COLLECTION",
+      "sub_category": "Garbage/waste not collected",
+      "keywords": [
+        "garbage",
+        "waste not collected",
+        "trash",
+        "litter",
+        "dump not cleared"
+      ],
+      "primary_organization_id": "ORG-RAJNAGAR-MC",
+      "secondary_organization_id": null,
+      "jurisdiction_type": "CITY",
+      "jurisdiction_value": "Rajanagar",
+      "responsibility_type": "PRIMARY",
+      "transfer_allowed": false,
+      "transfer_conditions": "Core sanitation function; no transfer without supervisor override.",
+      "required_evidence": [
+        "Photo of the cleared site"
+      ],
+      "default_sla_hours": 48,
+      "source": "PROTOTYPE_REGISTRY",
+      "confidence": 0.9,
+      "primary_team_id": "TEAM-RMC-SANITATION"
+    },
+    {
+      "id": "RULE-ELECTRICITY-OUTAGE",
+      "grievance_category": "ELECTRICITY_OUTAGE",
+      "sub_category": "Power cut / transformer fault",
+      "keywords": [
+        "power cut",
+        "electricity outage",
+        "transformer",
+        "no electricity",
+        "power failure"
+      ],
+      "primary_organization_id": "ORG-RAJNAGAR-ELEC",
+      "secondary_organization_id": null,
+      "jurisdiction_type": "CITY",
+      "jurisdiction_value": "Rajanagar",
+      "responsibility_type": "PRIMARY",
+      "transfer_allowed": false,
+      "transfer_conditions": "Core utility function; no transfer without supervisor override.",
+      "required_evidence": [
+        "Evidence of restored supply / repaired transformer"
+      ],
+      "default_sla_hours": 24,
+      "source": "PROTOTYPE_REGISTRY",
+      "confidence": 0.9,
+      "primary_team_id": "TEAM-REDB-FIELD"
+    },
+    {
+      "id": "RULE-TRAFFIC-SIGNAL",
+      "grievance_category": "TRAFFIC_SIGNAL_MALFUNCTION",
+      "sub_category": "Traffic signal not working",
+      "keywords": [
+        "traffic signal",
+        "traffic light not working",
+        "signal malfunction"
+      ],
+      "primary_organization_id": "ORG-RAJNAGAR-TRAFFIC",
+      "secondary_organization_id": "ORG-RAJNAGAR-MC",
+      "jurisdiction_type": "CITY",
+      "jurisdiction_value": "Rajanagar",
+      "responsibility_type": "PRIMARY",
+      "transfer_allowed": true,
+      "transfer_conditions": "Transfer to Municipal Corporation only for signal-pole civil damage, not signal logic/electrical faults.",
+      "required_evidence": [
+        "Photo/video of the functioning signal at the location"
+      ],
+      "default_sla_hours": 48,
+      "source": "PROTOTYPE_REGISTRY",
+      "confidence": 0.8,
+      "primary_team_id": "TEAM-RCTP-ENFORCEMENT"
+    },
+    {
+      "id": "RULE-ENCROACHMENT",
+      "grievance_category": "ENCROACHMENT_PUBLIC_LAND",
+      "sub_category": "Encroachment on public land/footpath",
+      "keywords": [
+        "encroachment",
+        "illegal construction",
+        "footpath blocked",
+        "occupied public land"
+      ],
+      "primary_organization_id": "ORG-RAJNAGAR-MC",
+      "secondary_organization_id": null,
+      "jurisdiction_type": "CITY",
+      "jurisdiction_value": "Rajanagar",
+      "responsibility_type": "PRIMARY",
+      "transfer_allowed": true,
+      "transfer_conditions": "No transfer without a site inspection report.",
+      "required_evidence": [
+        "Site inspection report",
+        "Photo evidence of clearance"
+      ],
+      "default_sla_hours": 120,
+      "source": "PROTOTYPE_REGISTRY",
+      "confidence": 0.75
+    },
+    {
+      "id": "RULE-STRAY-ANIMAL",
+      "grievance_category": "STRAY_ANIMAL_MENACE",
+      "sub_category": "Stray dogs/cattle menace",
+      "keywords": [
+        "stray dog",
+        "stray cattle",
+        "animal menace",
+        "stray dogs"
+      ],
+      "primary_organization_id": "ORG-RAJNAGAR-MC",
+      "secondary_organization_id": null,
+      "jurisdiction_type": "CITY",
+      "jurisdiction_value": "Rajanagar",
+      "responsibility_type": "PRIMARY",
+      "transfer_allowed": false,
+      "transfer_conditions": "Core municipal animal-control function.",
+      "required_evidence": [
+        "Field report of action taken (capture/vaccination/relocation)"
+      ],
+      "default_sla_hours": 120,
+      "source": "PROTOTYPE_REGISTRY",
+      "confidence": 0.75
+    },
+    {
+      "id": "RULE-PUBLIC-TOILET",
+      "grievance_category": "PUBLIC_TOILET_MAINTENANCE",
+      "sub_category": "Public toilet unmaintained",
+      "keywords": [
+        "public toilet",
+        "sanitation facility",
+        "restroom dirty"
+      ],
+      "primary_organization_id": "ORG-RAJNAGAR-MC",
+      "secondary_organization_id": null,
+      "jurisdiction_type": "CITY",
+      "jurisdiction_value": "Rajanagar",
+      "responsibility_type": "PRIMARY",
+      "transfer_allowed": false,
+      "transfer_conditions": "Core sanitation function.",
+      "required_evidence": [
+        "Photo of the cleaned/repaired facility"
+      ],
+      "default_sla_hours": 120,
+      "source": "PROTOTYPE_REGISTRY",
+      "confidence": 0.8
+    },
+    {
+      "id": "RULE-NOISE-POLLUTION",
+      "grievance_category": "NOISE_POLLUTION",
+      "sub_category": "Loudspeaker / noise pollution",
+      "keywords": [
+        "loudspeaker",
+        "noise pollution",
+        "too loud",
+        "noise complaint"
+      ],
+      "primary_organization_id": "ORG-RAJNAGAR-TRAFFIC",
+      "secondary_organization_id": "ORG-RAJNAGAR-MC",
+      "jurisdiction_type": "CITY",
+      "jurisdiction_value": "Rajanagar",
+      "responsibility_type": "PRIMARY",
+      "transfer_allowed": true,
+      "transfer_conditions": "No transfer without a documented enforcement visit.",
+      "required_evidence": [
+        "Enforcement action record"
+      ],
+      "default_sla_hours": 72,
+      "source": "PROTOTYPE_REGISTRY",
+      "confidence": 0.7,
+      "primary_team_id": "TEAM-RCTP-ENFORCEMENT"
+    },
+    {
+      "id": "RULE-TREE-CUTTING",
+      "grievance_category": "ILLEGAL_TREE_CUTTING",
+      "sub_category": "Unauthorized tree cutting",
+      "keywords": [
+        "tree cutting",
+        "deforestation",
+        "trees cut illegally"
+      ],
+      "primary_organization_id": "ORG-RAJNAGAR-MC",
+      "secondary_organization_id": "ORG-MOEFCC",
+      "jurisdiction_type": "CITY",
+      "jurisdiction_value": "Rajanagar",
+      "responsibility_type": "PRIMARY",
+      "transfer_allowed": true,
+      "transfer_conditions": "No transfer without a forestry/parks department site report. Tree removal beyond a certain girth/protected-species threshold may separately require clearance under national forest-conservation rules (MoEFCC), tracked here as a supporting/regulatory reference, not as a transfer target.",
+      "required_evidence": [
+        "Site inspection report"
+      ],
+      "default_sla_hours": 120,
+      "source": "PROTOTYPE_REGISTRY",
+      "confidence": 0.7
+    },
+    {
+      "id": "RULE-NATIONAL-HIGHWAY",
+      "grievance_category": "NATIONAL_HIGHWAY_DAMAGE",
+      "sub_category": "Damage on a National Highway",
+      "keywords": [
+        "national highway",
+        "nh damaged",
+        "nh pothole",
+        "highway number"
+      ],
+      "primary_organization_id": "ORG-NHAI",
+      "secondary_organization_id": null,
+      "jurisdiction_type": "NATIONAL",
+      "jurisdiction_value": "India",
+      "responsibility_type": "PRIMARY",
+      "transfer_allowed": true,
+      "transfer_conditions": "Transfer to the state PWD allowed only if the location is confirmed to be a state highway rather than a National Highway (NH) stretch.",
+      "required_evidence": [
+        "National Highway number/chainage reference",
+        "Location-specific photo of the repaired surface"
+      ],
+      "default_sla_hours": 168,
+      "source": "REAL_WORLD_KNOWLEDGE",
+      "confidence": 0.95,
+      "_note": "Unlike the other prototype rules in this registry (which model a fictional demo town), NHAI's ownership of National Highways is a genuine, well-established real-world fact — kept here to show the registry distinguishes real determinations from hackathon conventions.",
+      "primary_team_id": "TEAM-NHAI-PIU"
+    },
+    {
+      "id": "RULE-TELECOM-SERVICE-QUALITY",
+      "grievance_category": "TELECOM_SERVICE_QUALITY",
+      "sub_category": "Call drops / network quality",
+      "keywords": [
+        "call drop",
+        "network issue",
+        "mobile network",
+        "sim not working",
+        "no signal"
+      ],
+      "primary_organization_id": "ORG-DOT-TERM-TN",
+      "secondary_organization_id": null,
+      "jurisdiction_type": "NATIONAL",
+      "jurisdiction_value": "India",
+      "responsibility_type": "REGULATORY",
+      "transfer_allowed": false,
+      "transfer_conditions": "Regulatory matter; no transfer.",
+      "required_evidence": [
+        "Service provider complaint reference number"
+      ],
+      "default_sla_hours": 168,
+      "source": "PROTOTYPE_REGISTRY",
+      "confidence": 0.6,
+      "primary_team_id": "TEAM-DOT-CONSUMER"
+    },
+    {
+      "id": "RULE-EPF-EXIT-DATE",
+      "grievance_category": "EPF_INCORRECT_EXIT_DATE",
+      "sub_category": "Incorrect Date of Exit blocking PF withdrawal",
+      "keywords": [
+        "provident fund",
+        "pf withdrawal",
+        "epfo",
+        "uan",
+        "date of exit",
+        "pf claim"
+      ],
+      "primary_organization_id": "ORG-EPFO-RO-CHENNAI",
+      "secondary_organization_id": null,
+      "jurisdiction_type": "NATIONAL",
+      "jurisdiction_value": "India",
+      "responsibility_type": "PRIMARY",
+      "transfer_allowed": false,
+      "transfer_conditions": "No transfer; requires UAN and employer correction request.",
+      "required_evidence": [
+        "UAN number",
+        "Employment proof",
+        "Joint declaration if required"
+      ],
+      "default_sla_hours": 288,
+      "source": "PROTOTYPE_REGISTRY",
+      "confidence": 0.75,
+      "primary_team_id": "TEAM-EPFO-GRIEVANCE"
+    },
+    {
+      "id": "RULE-BUILDING-PERMIT",
+      "grievance_category": "BUILDING_PERMIT_DELAY",
+      "sub_category": "Delay in building/construction permit",
+      "keywords": [
+        "building permit",
+        "construction approval",
+        "building plan approval delay"
+      ],
+      "primary_organization_id": "ORG-RAJNAGAR-MC",
+      "secondary_organization_id": null,
+      "jurisdiction_type": "CITY",
+      "jurisdiction_value": "Rajanagar",
+      "responsibility_type": "PRIMARY",
+      "transfer_allowed": false,
+      "transfer_conditions": "Core municipal planning function.",
+      "required_evidence": [
+        "Application reference number",
+        "Status update from planning department"
+      ],
+      "default_sla_hours": 168,
+      "source": "PROTOTYPE_REGISTRY",
+      "confidence": 0.65
+    },
+    {
+      "id": "RULE-PARK-MAINTENANCE",
+      "grievance_category": "PARK_MAINTENANCE",
+      "sub_category": "Park/playground disrepair",
+      "keywords": [
+        "park",
+        "playground broken",
+        "park maintenance"
+      ],
+      "primary_organization_id": "ORG-RAJNAGAR-MC",
+      "secondary_organization_id": null,
+      "jurisdiction_type": "CITY",
+      "jurisdiction_value": "Rajanagar",
+      "responsibility_type": "PRIMARY",
+      "transfer_allowed": false,
+      "transfer_conditions": "Core municipal parks function.",
+      "required_evidence": [
+        "Photo of the repaired facility"
+      ],
+      "default_sla_hours": 120,
+      "source": "PROTOTYPE_REGISTRY",
+      "confidence": 0.7
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+# --- Backend (Python/FastAPI) ---
+backend/venv/
+backend/__pycache__/
+backend/**/__pycache__/
+backend/*.db
+backend/.env
+backend/uploads/
+backend/test_tmp/
+backend/app/data/government/raw_cache/
+backend/logs/
+*.pyc
+
+# --- Frontend (Next.js) ---
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/.env.local
+frontend/*.tsbuildinfo
+frontend/next-env.d.ts
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
