@@ -35,6 +35,7 @@ export const STATUS_LABELS: Record<string, string> = {
   REOPENED: "Reopened",
   ESCALATED: "Escalated",
   CLOSED: "Closed",
+  CLOSED_NOT_A_GRIEVANCE: "Closed — not accepted as a grievance",
 };
 
 export function statusLabel(status: string): string {
@@ -65,6 +66,7 @@ export const STATUS_STYLES: Record<string, string> = {
   REOPENED: "bg-orange-50 text-orange-700 border-orange-200",
   ESCALATED: "bg-purple-50 text-purple-700 border-purple-200",
   CLOSED: "bg-slate-100 text-slate-600 border-slate-200",
+  CLOSED_NOT_A_GRIEVANCE: "bg-slate-100 text-slate-600 border-slate-200",
 };
 
 export function categoryLabel(category: string | null): string {

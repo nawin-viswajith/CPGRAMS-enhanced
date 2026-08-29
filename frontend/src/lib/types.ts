@@ -115,6 +115,7 @@ export interface GrievanceListItem {
   priority: string;
   status: string;
   deadline_at: string | null;
+  sla_violated: boolean;
   created_at: string;
   primary_organization_name: string | null;
 }

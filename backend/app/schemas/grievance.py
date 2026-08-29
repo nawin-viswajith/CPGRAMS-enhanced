@@ -107,6 +107,7 @@ class GrievanceListItem(BaseModel):
     priority: str
     status: str
     deadline_at: datetime | None
+    sla_violated: bool
     created_at: datetime
     primary_organization_name: str | None
 

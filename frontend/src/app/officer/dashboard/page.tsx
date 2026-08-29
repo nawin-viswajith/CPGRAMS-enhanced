@@ -31,12 +31,22 @@ export default function OfficerDashboardPage() {
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-        {STAT_TILES.map((tile) => (
-          <div key={tile.key} className="rounded-none border border-slate-200 bg-white p-4 text-center">
-            <div className="text-2xl font-semibold text-slate-900">{data[tile.key]}</div>
-            <div className="mt-1 text-xs text-slate-500">{tile.label}</div>
-          </div>
-        ))}
+        {STAT_TILES.map((tile) => {
+          const urgent = tile.key === "overdue" && data[tile.key] > 0;
+          return (
+            <div
+              key={tile.key}
+              className={`rounded-none border p-4 text-center ${
+                urgent ? "border-red-300 bg-red-50" : "border-slate-200 bg-white"
+              }`}
+            >
+              <div className={`text-2xl font-semibold ${urgent ? "text-red-700" : "text-slate-900"}`}>
+                {urgent && "⚠ "}{data[tile.key]}
+              </div>
+              <div className={`mt-1 text-xs ${urgent ? "text-red-600" : "text-slate-500"}`}>{tile.label}</div>
+            </div>
+          );
+        })}
       </div>
 
       <Card>
@@ -46,7 +56,9 @@ export default function OfficerDashboardPage() {
             <Link
               key={g.id}
               href={`/officer/case/${g.id}`}
-              className="block rounded-none border border-slate-200 p-3 transition-colors hover:border-indigo-300 hover:bg-indigo-50/30"
+              className={`block rounded-none border p-3 transition-colors hover:border-indigo-300 hover:bg-indigo-50/30 ${
+                g.sla_violated ? "border-red-200 bg-red-50/40" : "border-slate-200"
+              }`}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -56,6 +68,11 @@ export default function OfficerDashboardPage() {
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
+                  {g.sla_violated && (
+                    <span className="rounded-none border border-red-300 bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-700">
+                      ⚠ OVERDUE
+                    </span>
+                  )}
                   <span className={`rounded-none border px-2.5 py-0.5 text-xs font-medium ${PRIORITY_STYLES[g.priority] || ""}`}>
                     {g.priority}
                   </span>
@@ -65,7 +82,10 @@ export default function OfficerDashboardPage() {
                 </div>
               </div>
               <div className="mt-1 text-xs text-slate-400">
-                Severity {g.severity_score}/100 · Due {formatDateTime(g.deadline_at)}
+                Severity {g.severity_score}/100 ·{" "}
+                <span className={g.sla_violated ? "font-medium text-red-600" : ""}>
+                  Due {formatDateTime(g.deadline_at)}
+                </span>
               </div>
             </Link>
           ))}

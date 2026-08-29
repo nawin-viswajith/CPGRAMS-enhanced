@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
 from app.ai.langgraph_workflow import run_intake_workflow
+from app.ai.validity import assess_grievance_validity
 from app.auth.deps import get_current_user, require_roles
 from app.db.session import get_db
 from app.models.auth import User
@@ -23,6 +24,7 @@ from app.schemas.transfer import HitlCaseOut, HitlReviewOut
 from app.services.audit import get_timeline, log_event
 from app.services.hitl import run_hitl_review
 from app.services.serializers import to_grievance_out
+from app.services.sla import refresh_overdue_state
 from app.utils.ids import new_id
 
 router = APIRouter(prefix="/api/grievances", tags=["grievances"])
@@ -99,6 +101,36 @@ def create_grievance(
         + (" Sensitive Mode enabled — citizen identity is protected from the responding agency." if payload.sensitive_mode else ""),
         icon="submit",
     )
+
+    # CPGRAMS protocol: a GRO may close a submission as SPAM/FRIVOLOUS (no
+    # Action Taken Report, no officer workload) or as out of the scheme's
+    # scope (RTI/sub-judice/religious/service-matter/suggestion/sovereignty),
+    # stating the rule position to the citizen instead of routing it for
+    # action. Run that gate before responsibility/severity/SLA/assignment so
+    # a spam or out-of-scope submission never consumes an officer's queue.
+    validity = assess_grievance_validity(payload.citizen_text)
+    if not validity.valid:
+        grievance.status = "CLOSED_NOT_A_GRIEVANCE"
+        grievance.category = validity.category
+        grievance.classification_confidence = validity.confidence
+        grievance.classification_source = validity.source
+        grievance.resolution_summary = validity.reason
+        db.add(grievance)
+        db.commit()
+        db.refresh(grievance)
+
+        logger.info(
+            "grievance_closed_not_actionable id=%s code=%s category=%s source=%s",
+            grievance.id, grievance.code, validity.category, validity.source,
+        )
+        log_event(
+            db, grievance_id=grievance.id, actor_type="AI" if validity.source == "LLM" else "SYSTEM",
+            action="CLOSED_NOT_A_GRIEVANCE",
+            description="Closed without assignment — not accepted as a grievance under CPGRAMS scope. "
+            + validity.reason,
+            confidence=validity.confidence, rule_source="grievance_validity_check", icon="alert",
+        )
+        return to_grievance_out(db, grievance)
 
     result = run_intake_workflow(
         db, grievance_id=grievance.id, citizen_text=payload.citizen_text, citizen_user_id=user.id,
@@ -206,6 +238,7 @@ def list_grievances(db: Session = Depends(get_db), user: User = Depends(get_curr
         # VERIFICATION_AGENT sees everything (transfer/HITL oversight role)
 
     rows = query.order_by(Grievance.created_at.desc()).limit(200).all()
+    refresh_overdue_state(db, rows)
     items = []
     for g in rows:
         org = db.get(Organization, g.primary_organization_id) if g.primary_organization_id else None
@@ -213,7 +246,7 @@ def list_grievances(db: Session = Depends(get_db), user: User = Depends(get_curr
             GrievanceListItem(
                 id=g.id, code=g.code, category=g.category, locality=g.locality,
                 severity_score=g.severity_score, priority=g.priority, status=g.status,
-                deadline_at=g.deadline_at, created_at=g.created_at,
+                deadline_at=g.deadline_at, sla_violated=g.sla_violated, created_at=g.created_at,
                 primary_organization_name=org.name if org else None,
             )
         )
@@ -226,6 +259,7 @@ def get_grievance_by_code(code: str, db: Session = Depends(get_db), user: User =
     if not g:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Complaint not found")
     _authorize_view(user, g, db)
+    refresh_overdue_state(db, [g])
     return to_grievance_out(db, g)
 
 
@@ -235,6 +269,7 @@ def get_grievance(grievance_id: str, db: Session = Depends(get_db), user: User =
     if not g:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Complaint not found")
     _authorize_view(user, g, db)
+    refresh_overdue_state(db, [g])
     return to_grievance_out(db, g)
 
 

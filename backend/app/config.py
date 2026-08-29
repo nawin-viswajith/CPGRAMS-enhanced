@@ -11,6 +11,10 @@ class Settings(BaseSettings):
 
     openai_api_key: str | None = None
     openai_model: str = "gpt-4o-mini"
+    azure_api_key: str | None = None
+    azure_endpoint: str | None = None
+    azure_api_version: str = "2024-12-01-preview"
+    azure_deployment_name: str | None = None
 
     jwt_secret: str = "dev-only-insecure-secret-change-me"
     jwt_algorithm: str = "HS256"
@@ -29,7 +33,13 @@ class Settings(BaseSettings):
 
     @property
     def ai_enabled(self) -> bool:
-        return bool(self.openai_api_key)
+        return bool(self.openai_api_key) or bool(
+            self.azure_api_key and self.azure_endpoint and self.azure_deployment_name
+        )
+
+    @property
+    def uses_azure_openai(self) -> bool:
+        return bool(self.azure_api_key and self.azure_endpoint and self.azure_deployment_name)
 
 
 @lru_cache

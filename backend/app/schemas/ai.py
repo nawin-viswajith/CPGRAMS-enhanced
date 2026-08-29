@@ -4,6 +4,17 @@ free-form LLM text where a workflow decision is required — see PROMPT.md #10/#
 from pydantic import BaseModel, Field
 
 
+class GrievanceValidityResult(BaseModel):
+    valid: bool
+    # VALID | SPAM_OR_FRIVOLOUS | OUT_OF_SCOPE_RTI | OUT_OF_SCOPE_SUBJUDICE |
+    # OUT_OF_SCOPE_RELIGIOUS | OUT_OF_SCOPE_SERVICE_MATTER | OUT_OF_SCOPE_SUGGESTION |
+    # OUT_OF_SCOPE_SOVEREIGNTY
+    category: str = "VALID"
+    reason: str = ""
+    confidence: float = 0.5
+    source: str = "HEURISTIC"
+
+
 class ClassificationResult(BaseModel):
     category: str
     sub_category: str | None = None

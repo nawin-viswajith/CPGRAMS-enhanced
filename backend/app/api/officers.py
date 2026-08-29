@@ -12,6 +12,7 @@ from app.models.org import Officer, Organization
 from app.models.transfer import TransferRequest
 from app.schemas.grievance import GrievanceListItem
 from app.schemas.officer import OfficerDashboardOut
+from app.services.sla import OPEN_STATUSES, refresh_overdue_state
 
 router = APIRouter(prefix="/api/officer", tags=["officer"])
 OFFICER_ROLES = ("GRIEVANCE_OFFICER", "SUPERVISOR", "VERIFICATION_AGENT")
@@ -28,12 +29,8 @@ def officer_dashboard(db: Session = Depends(get_db), user: User = Depends(requir
         query = query.filter(Grievance.supervisor_officer_id == officer.id)
     # VERIFICATION_AGENT sees the full queue for transfer/evidence oversight
 
-    open_statuses = [
-        "SUBMITTED", "ROUTED", "ASSIGNED", "ACTION_PENDING", "ACTION_IN_PROGRESS",
-        "TRANSFER_REQUESTED", "TRANSFER_BLOCKED", "EVIDENCE_SUBMITTED", "EVIDENCE_REVIEW",
-        "HITL_REVIEW", "DISPUTED", "REOPENED", "ESCALATED",
-    ]
-    rows = query.filter(Grievance.status.in_(open_statuses)).order_by(Grievance.created_at.desc()).all()
+    rows = query.filter(Grievance.status.in_(OPEN_STATUSES)).order_by(Grievance.created_at.desc()).all()
+    refresh_overdue_state(db, rows)
 
     now = datetime.now(timezone.utc)
     today_end = now.replace(hour=23, minute=59, second=59)
@@ -43,7 +40,7 @@ def officer_dashboard(db: Session = Depends(get_db), user: User = Depends(requir
 
     critical = sum(1 for g in rows if g.priority == "CRITICAL")
     due_today = sum(1 for g in rows if g.deadline_at and now <= aware(g.deadline_at) <= today_end)
-    overdue = sum(1 for g in rows if g.deadline_at and aware(g.deadline_at) < now)
+    overdue = sum(1 for g in rows if g.sla_violated)
 
     grievance_ids = [g.id for g in rows]
     transfer_requests = (
@@ -58,14 +55,22 @@ def officer_dashboard(db: Session = Depends(get_db), user: User = Depends(requir
     )
     evidence_awaiting = sum(1 for g in rows if g.status == "EVIDENCE_REVIEW")
 
+    # Most urgent first — overdue cases, then nearest deadline — so a case
+    # that's overdue but was created a while ago can't be buried past the
+    # top-50 cutoff by newer, on-time cases (the previous `created_at desc`
+    # order could hide exactly the cases this dashboard most needs to surface).
+    def _urgency_key(g):
+        deadline = aware(g.deadline_at) if g.deadline_at else datetime.max.replace(tzinfo=timezone.utc)
+        return (0 if g.sla_violated else 1, deadline)
+
     cases = []
-    for g in rows[:50]:
+    for g in sorted(rows, key=_urgency_key)[:50]:
         org = db.get(Organization, g.primary_organization_id) if g.primary_organization_id else None
         cases.append(
             GrievanceListItem(
                 id=g.id, code=g.code, category=g.category, locality=g.locality,
                 severity_score=g.severity_score, priority=g.priority, status=g.status,
-                deadline_at=g.deadline_at, created_at=g.created_at,
+                deadline_at=g.deadline_at, sla_violated=g.sla_violated, created_at=g.created_at,
                 primary_organization_name=org.name if org else None,
             )
         )

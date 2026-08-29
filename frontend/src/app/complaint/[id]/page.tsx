@@ -29,6 +29,7 @@ export default function CitizenCaseView({ params }: { params: Promise<{ id: stri
   if (!g) return <p className="text-center text-slate-400">Loading…</p>;
 
   const canDispute = g.status === "RESOLVED";
+  const notActionable = g.status === "CLOSED_NOT_A_GRIEVANCE";
 
   const submitDispute = async () => {
     setDisputeBusy(true);
@@ -73,76 +74,91 @@ export default function CitizenCaseView({ params }: { params: Promise<{ id: stri
         )}
       </Card>
 
-      <Card>
-        <CardTitle>Who is responsible, and why?</CardTitle>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2">
-          <div className="rounded-none border border-indigo-200 bg-indigo-50 p-3">
-            <div className="text-xs font-medium uppercase tracking-wide text-indigo-500">Primary owner</div>
-            <div className="mt-0.5 font-medium text-indigo-900">
-              {g.primary_organization?.name || "Not yet determined"}
+      {notActionable ? (
+        <Card className="border-amber-200 bg-amber-50">
+          <CardTitle className="text-amber-900">Why wasn&apos;t this treated as a grievance?</CardTitle>
+          <p className="mt-2 text-sm text-amber-800">
+            {g.resolution_summary || "This submission did not qualify as an actionable public-service grievance."}
+          </p>
+          <p className="mt-3 text-sm text-amber-800">
+            No department was assigned and no action is required. If you believe this was closed in error, please
+            re-submit with more specific details about the problem, its location, and how it affects you.
+          </p>
+        </Card>
+      ) : (
+        <>
+          <Card>
+            <CardTitle>Who is responsible, and why?</CardTitle>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <div className="rounded-none border border-indigo-200 bg-indigo-50 p-3">
+                <div className="text-xs font-medium uppercase tracking-wide text-indigo-500">Primary owner</div>
+                <div className="mt-0.5 font-medium text-indigo-900">
+                  {g.primary_organization?.name || "Not yet determined"}
+                </div>
+              </div>
+              {g.supporting_organizations.length > 0 && (
+                <div className="rounded-none border border-slate-200 bg-slate-50 p-3">
+                  <div className="text-xs font-medium uppercase tracking-wide text-slate-500">Supporting / dependency</div>
+                  <div className="mt-0.5 font-medium text-slate-800">
+                    {g.supporting_organizations.map((o) => o.name).join(", ")}
+                  </div>
+                </div>
+              )}
             </div>
-          </div>
-          {g.supporting_organizations.length > 0 && (
-            <div className="rounded-none border border-slate-200 bg-slate-50 p-3">
-              <div className="text-xs font-medium uppercase tracking-wide text-slate-500">Supporting / dependency</div>
-              <div className="mt-0.5 font-medium text-slate-800">
-                {g.supporting_organizations.map((o) => o.name).join(", ")}
+            {g.responsibility_reason && <p className="mt-3 text-sm text-slate-600">{g.responsibility_reason}</p>}
+            {!g.responsibility_confident && (
+              <p className="mt-2 rounded-none bg-amber-50 px-3 py-2 text-sm text-amber-800">
+                ⚠ We couldn&apos;t confidently match this to a known responsibility record — a grievance officer will
+                verify this manually rather than us guessing.
+              </p>
+            )}
+          </Card>
+
+          <Card>
+            <CardTitle>When must action happen?</CardTitle>
+            <div className="mt-3 flex flex-wrap items-center gap-4">
+              <div>
+                <div className="text-2xl font-semibold text-slate-900">{g.sla_hours}h</div>
+                <div className="text-xs text-slate-500">response deadline</div>
+              </div>
+              <div className="h-10 w-px bg-slate-200" />
+              <div>
+                <div className={`text-sm font-medium ${g.sla_violated ? "text-red-600" : "text-slate-700"}`}>
+                  {formatCountdown(g.time_remaining_seconds)}
+                </div>
+                <div className="text-xs text-slate-500">due {formatDateTime(g.deadline_at)}</div>
               </div>
             </div>
-          )}
-        </div>
-        {g.responsibility_reason && <p className="mt-3 text-sm text-slate-600">{g.responsibility_reason}</p>}
-        {!g.responsibility_confident && (
-          <p className="mt-2 rounded-none bg-amber-50 px-3 py-2 text-sm text-amber-800">
-            ⚠ We couldn&apos;t confidently match this to a known responsibility record — a grievance officer will
-            verify this manually rather than us guessing.
-          </p>
-        )}
-      </Card>
+            {g.severity_breakdown.length > 0 && (
+              <div className="mt-4">
+                <div className="text-xs font-medium uppercase tracking-wide text-slate-500">
+                  Why this priority? (severity {g.severity_score}/100)
+                </div>
+                <ul className="mt-2 space-y-1 text-sm text-slate-600">
+                  {g.severity_breakdown.map((f) => (
+                    <li key={f.factor} className="flex justify-between gap-2 rounded-none bg-slate-50 px-3 py-1.5">
+                      <span>{f.description}</span>
+                      <span className="flex-none font-medium text-slate-800">+{f.points}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </Card>
 
-      <Card>
-        <CardTitle>When must action happen?</CardTitle>
-        <div className="mt-3 flex flex-wrap items-center gap-4">
-          <div>
-            <div className="text-2xl font-semibold text-slate-900">{g.sla_hours}h</div>
-            <div className="text-xs text-slate-500">response deadline</div>
-          </div>
-          <div className="h-10 w-px bg-slate-200" />
-          <div>
-            <div className={`text-sm font-medium ${g.sla_violated ? "text-red-600" : "text-slate-700"}`}>
-              {formatCountdown(g.time_remaining_seconds)}
-            </div>
-            <div className="text-xs text-slate-500">due {formatDateTime(g.deadline_at)}</div>
-          </div>
-        </div>
-        {g.severity_breakdown.length > 0 && (
-          <div className="mt-4">
-            <div className="text-xs font-medium uppercase tracking-wide text-slate-500">
-              Why this priority? (severity {g.severity_score}/100)
-            </div>
-            <ul className="mt-2 space-y-1 text-sm text-slate-600">
-              {g.severity_breakdown.map((f) => (
-                <li key={f.factor} className="flex justify-between gap-2 rounded-none bg-slate-50 px-3 py-1.5">
-                  <span>{f.description}</span>
-                  <span className="flex-none font-medium text-slate-800">+{f.points}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </Card>
+          <EvidencePanel grievanceId={g.id} refreshKey={refreshKey} />
 
-      <EvidencePanel grievanceId={g.id} refreshKey={refreshKey} />
-
-      <Card className="bg-slate-50">
-        <CardTitle className="text-sm">What happens if they don&apos;t act?</CardTitle>
-        <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-slate-600">
-          <li>The assigned grievance officer is notified when the deadline is close.</li>
-          <li>If the deadline is missed, a follow-up deadline is created and logged.</li>
-          <li>The supervisor is escalated to if the case remains unresolved.</li>
-          <li>Repeated department-to-department transfers are blocked, not allowed to happen silently.</li>
-        </ol>
-      </Card>
+          <Card className="bg-slate-50">
+            <CardTitle className="text-sm">What happens if they don&apos;t act?</CardTitle>
+            <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-slate-600">
+              <li>The assigned grievance officer is notified when the deadline is close.</li>
+              <li>If the deadline is missed, a follow-up deadline is created and logged.</li>
+              <li>The supervisor is escalated to if the case remains unresolved.</li>
+              <li>Repeated department-to-department transfers are blocked, not allowed to happen silently.</li>
+            </ol>
+          </Card>
+        </>
+      )}
 
       <Timeline grievanceId={g.id} refreshKey={refreshKey} />
 

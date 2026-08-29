@@ -19,19 +19,30 @@ class LLMUnavailable(Exception):
 def structured_call(*, system_prompt: str, user_prompt: str, schema: type[T], images: list[str] | None = None) -> T:
     settings = get_settings()
     if not settings.ai_enabled:
-        raise LLMUnavailable("No OPENAI_API_KEY configured")
-
-    from openai import OpenAI
-
-    client = OpenAI(api_key=settings.openai_api_key)
+        raise LLMUnavailable("No OpenAI or Azure OpenAI credentials configured")
 
     content: list[dict] = [{"type": "text", "text": user_prompt}]
     for image_data_uri in images or []:
         content.append({"type": "image_url", "image_url": {"url": image_data_uri}})
 
     try:
+        if settings.uses_azure_openai:
+            from openai import AzureOpenAI
+
+            client = AzureOpenAI(
+                api_key=settings.azure_api_key,
+                azure_endpoint=settings.azure_endpoint,
+                api_version=settings.azure_api_version,
+            )
+            model = settings.azure_deployment_name
+        else:
+            from openai import OpenAI
+
+            client = OpenAI(api_key=settings.openai_api_key)
+            model = settings.openai_model
+
         response = client.chat.completions.create(
-            model=settings.openai_model,
+            model=model,
             messages=[
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": content if images else user_prompt},
